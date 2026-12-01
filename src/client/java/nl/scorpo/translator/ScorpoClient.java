@@ -46,3 +46,29 @@ public class ScorpoClient implements ClientModInitializer {
         synchronized (BERICHTEN) {
             BERICHTEN.addLast(tekst);
             while (BERICHTEN.size() > 100) BERICHTEN.removeFirst();
+        }
+    }
+
+    private static void vertaal() {
+        List<String> laatste = new ArrayList<>();
+        synchronized (BERICHTEN) {
+            List<String> alle = new ArrayList<>(BERICHTEN);
+            int van = Math.max(0, alle.size() - AANTAL_BERICHTEN);
+            laatste.addAll(alle.subList(van, alle.size()));
+        }
+        var speler = Minecraft.getInstance().player;
+        if (speler == null) return;
+        if (laatste.isEmpty()) {
+            speler.displayClientMessage(
+                    Component.literal("Geen runenbericht van Scorpo gevonden.").withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        for (String bericht : laatste) {
+            int i = bericht.indexOf(NAAM + ":");
+            String runen = i >= 0 ? bericht.substring(i + NAAM.length() + 1) : bericht;
+            String vertaling = RuneTranslator.translate(runen);
+            speler.displayClientMessage(
+                    Component.literal(NAAM + ": " + vertaling).withStyle(ChatFormatting.GOLD), false);
+        }
+    }
+}
