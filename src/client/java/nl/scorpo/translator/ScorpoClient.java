@@ -86,4 +86,27 @@ public class ScorpoClient implements ClientModInitializer {
     private static void opslaan(String tekst) {
         synchronized (BERICHTEN) {
             BERICHTEN.addLast(tekst);
-            while (BERICHTEN.size()
+            while (BERICHTEN.size() > 100) BERICHTEN.removeFirst();
+        }
+    }
+
+    private static void vertaalLaatste() {
+        List<String> laatste = new ArrayList<>();
+        synchronized (BERICHTEN) {
+            List<String> alle = new ArrayList<>(BERICHTEN);
+            int van = Math.max(0, alle.size() - AANTAL_BERICHTEN);
+            laatste.addAll(alle.subList(van, alle.size()));
+        }
+        var speler = Minecraft.getInstance().player;
+        if (speler == null) return;
+        if (laatste.isEmpty()) {
+            speler.sendSystemMessage(
+                    Component.literal("Geen runenbericht gevonden.").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        for (String bericht : laatste) {
+            speler.sendSystemMessage(
+                    Component.literal(vertaalRunen(bericht)).withStyle(ChatFormatting.AQUA));
+        }
+    }
+}
