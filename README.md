@@ -41,6 +41,14 @@ De runen komen als gewone Unicode-tekens in de chat binnen. De mod zet ze letter
 
 Er is geen internet of AI nodig. Alles gebeurt lokaal op jouw computer.
 
+## Downloaden
+
+1. Klik rechts op deze pagina op **Releases**, of ga naar het tabblad **Releases** van deze repo.
+2. Kies de nieuwste versie bovenaan.
+3. Klik onder **Assets** op `scorpo-translator-1.0.0.jar` om het bestand te downloaden.
+
+Download alleen de `.jar`. De bestanden "Source code (zip)" en "Source code (tar.gz)" heb je niet nodig.
+
 ## Wat heb je nodig?
 
 - Minecraft **Java Edition** (versie **26.2**)
@@ -50,13 +58,12 @@ Er is geen internet of AI nodig. Alles gebeurt lokaal op jouw computer.
 
 ## Installeren
 
-1. Download de nieuwste jar uit **Actions → laatste run → Artifacts** (zie hieronder).
-2. Pak de zip uit en gebruik de jar **zonder** `-sources` in de naam.
-3. Zet de jar in een **Fabric**-profiel:
+1. Download de jar via **Releases** (zie hierboven).
+2. Zet de jar in een **Fabric**-profiel:
    - **Modrinth App:** profiel openen, tabblad **Content**, **Add content → Add from file**.
    - **Lunar Client:** Fabric-add-on kiezen, tandwiel, jar in het venster slepen.
    - **Standaard launcher:** jar in `%appdata%\.minecraft\mods` zetten.
-4. Start het spel en open een chat waarin runen staan.
+3. Start het spel en open een chat waarin runen staan.
 
 > De mod werkt alleen aan jouw kant (client). De server hoeft niets te installeren en andere spelers zien je vertalingen niet.
 
@@ -65,27 +72,6 @@ Er is geen internet of AI nodig. Alles gebeurt lokaal op jouw computer.
 - De **[Vertaal]**-knop achter het bericht verschijnt alleen bij berichten die de server zelf in je chat zet. Berichten van gewone spelers kan de mod niet aanpassen. Voor die berichten gebruik je de knop **Vertaal** rechtsonder in het chatscherm.
 - De vertaling is letterlijk. Woorden die niet in de woordenlijst staan, blijven fonetisch (bijvoorbeeld "beskermen" in plaats van "beschermen").
 - Onbekende runen worden als `?` getoond.
-
-## Woorden toevoegen
-
-De woordenlijst staat in `src/client/java/nl/scorpo/translator/RuneTranslator.java`. Voeg een regel toe in het blok met `WORDS.put(...)`:
-
-```java
-WORDS.put("beskermen", "beschermen");
-WORDS.put("fijand", "vijand");
-```
-
-De runen-tabel staat in hetzelfde bestand. Daar kun je ontbrekende tekens toevoegen.
-
-## Zelf bouwen
-
-Je hoeft niets te installeren. GitHub bouwt de mod voor je:
-
-1. Pas iets aan in de repo en commit het.
-2. Ga naar het tabblad **Actions**. De build start vanzelf.
-3. Wordt de run groen, klik er dan op en download onder **Artifacts** de zip met de jar.
-
-Lokaal bouwen kan ook met `./gradlew build` (JDK 25 nodig). De jar staat dan in `build/libs/`.
 
 ## Licentie
 
