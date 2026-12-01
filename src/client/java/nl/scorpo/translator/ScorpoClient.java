@@ -8,7 +8,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -16,24 +19,31 @@ import java.util.Deque;
 import java.util.List;
 
 public class ScorpoClient implements ClientModInitializer {
-    /** Hoeveel van de laatste Scorpo-berichten er bij een klik vertaald worden. */
+    /** Hoeveel van de laatste runenberichten er bij een klik op de chatknop vertaald worden. */
     private static final int AANTAL_BERICHTEN = 3;
-    private static final String NAAM = "Scorpo";
 
     private static final Deque<String> BERICHTEN = new ArrayDeque<>();
 
     @Override
     public void onInitializeClient() {
-        // Servers sturen chat soms als "game message" en soms als echte chat; we luisteren naar beide.
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay) opslaan(message.getString());
+        // Berichten van de server met runen krijgen een [Vertaal]-knop en een hover-vertaling.
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (overlay) return message;
+            String tekst = message.getString();
+            if (!RuneTranslator.containsRunes(tekst)) return message;
+            opslaan(tekst);
+            return metKnop(message, tekst);
         });
-        ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, timestamp) ->
-                opslaan(message.getString()));
+
+        // Gewone spelerchat kunnen we niet aanpassen, maar we onthouden hem wel voor de knop onderaan.
+        ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, timestamp) -> {
+            String tekst = message.getString();
+            if (RuneTranslator.containsRunes(tekst)) opslaan(tekst);
+        });
 
         ScreenEvents.AFTER_INIT.register((client, screen, breedte, hoogte) -> {
             if (screen instanceof ChatScreen) {
-                Button knop = Button.builder(Component.literal("Vertaal"), b -> vertaal())
+                Button knop = Button.builder(Component.literal("Vertaal"), b -> vertaalLaatste())
                         .bounds(breedte - 62, hoogte - 36, 58, 16)
                         .build();
                 Screens.getWidgets(screen).add(knop);
@@ -41,15 +51,31 @@ public class ScorpoClient implements ClientModInitializer {
         });
     }
 
+    private static Component metKnop(Component origineel, String tekst) {
+        String vertaling = RuneTranslator.translate(tekst);
+
+        MutableComponent knop = Component.literal(" [Vertaal]")
+                .withStyle(stijl -> stijl
+                        .withColor(ChatFormatting.AQUA)
+                        .withHoverEvent(new HoverEvent.ShowText(
+                                Component.literal(vertaling + "\n\nKlik om te kopiëren")))
+                        .withClickEvent(new ClickEvent.CopyToClipboard(vertaling)));
+
+        MutableComponent geheel = Component.empty()
+                .withStyle(stijl -> stijl.withHoverEvent(new HoverEvent.ShowText(Component.literal(vertaling))));
+        geheel.append(origineel);
+        geheel.append(knop);
+        return geheel;
+    }
+
     private static void opslaan(String tekst) {
-        if (!tekst.contains(NAAM) || !RuneTranslator.containsRunes(tekst)) return;
         synchronized (BERICHTEN) {
             BERICHTEN.addLast(tekst);
             while (BERICHTEN.size() > 100) BERICHTEN.removeFirst();
         }
     }
 
-    private static void vertaal() {
+    private static void vertaalLaatste() {
         List<String> laatste = new ArrayList<>();
         synchronized (BERICHTEN) {
             List<String> alle = new ArrayList<>(BERICHTEN);
@@ -60,15 +86,12 @@ public class ScorpoClient implements ClientModInitializer {
         if (speler == null) return;
         if (laatste.isEmpty()) {
             speler.sendSystemMessage(
-                    Component.literal("Geen runenbericht van Scorpo gevonden.").withStyle(ChatFormatting.GRAY));
+                    Component.literal("Geen runenbericht gevonden.").withStyle(ChatFormatting.GRAY));
             return;
         }
         for (String bericht : laatste) {
-            int i = bericht.indexOf(NAAM + ":");
-            String runen = i >= 0 ? bericht.substring(i + NAAM.length() + 1) : bericht;
-            String vertaling = RuneTranslator.translate(runen);
             speler.sendSystemMessage(
-                    Component.literal(NAAM + ": " + vertaling).withStyle(ChatFormatting.GOLD));
+                    Component.literal(RuneTranslator.translate(bericht)).withStyle(ChatFormatting.GOLD));
         }
     }
 }
