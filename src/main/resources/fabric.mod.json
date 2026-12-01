@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "scorpo-translator",
   "version": "${version}",
-  "name": "Scorpo Vertaler",
-  "description": "Zet runentekst van Scorpo in de chat om naar Nederlands met een knop naast de chat.",
+  "name": "Scorpo Translator",
+  "description": "Translates Scorpo's rune text in chat to Dutch with a button next to the message.",
   "authors": ["Jij"],
   "license": "MIT",
+  "icon": "assets/modid/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["nl.scorpo.translator.ScorpoClient"]
