@@ -59,16 +59,16 @@ public class ScorpoClient implements ClientModInitializer {
         var speler = Minecraft.getInstance().player;
         if (speler == null) return;
         if (laatste.isEmpty()) {
-            speler.displayClientMessage(
-                    Component.literal("Geen runenbericht van Scorpo gevonden.").withStyle(ChatFormatting.GRAY), false);
+            speler.sendSystemMessage(
+                    Component.literal("Geen runenbericht van Scorpo gevonden.").withStyle(ChatFormatting.GRAY));
             return;
         }
         for (String bericht : laatste) {
             int i = bericht.indexOf(NAAM + ":");
             String runen = i >= 0 ? bericht.substring(i + NAAM.length() + 1) : bericht;
             String vertaling = RuneTranslator.translate(runen);
-            speler.displayClientMessage(
-                    Component.literal(NAAM + ": " + vertaling).withStyle(ChatFormatting.GOLD), false);
+            speler.sendSystemMessage(
+                    Component.literal(NAAM + ": " + vertaling).withStyle(ChatFormatting.GOLD));
         }
     }
 }
